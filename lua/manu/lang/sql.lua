@@ -159,6 +159,86 @@ map("n", "<leader>Df", with_dbs("DBUIFindBuffer"), { desc = "Base de données : 
 map("n", "<leader>Dr", "<cmd>DBUIRenameBuffer<cr>", { desc = "Base de données : renommer le buffer de requête" })
 map("n", "<leader>Dq", "<cmd>DBUILastQueryInfo<cr>", { desc = "Base de données : infos de la dernière requête" })
 
+-- ─── sqlfluff (PostgreSQL) ─────────────────────────────────────────────────
+-- Lint toujours. Formatage à l'enregistrement : si le projet a sa config sqlfluff (règle du
+-- formatage), ou si c'est un buffer de requête de dadbod-ui (brouillon hors projet).
+
+require("manu.mason").ensure({ "sqlfluff" })
+
+local SQLFLUFF_FILES = { ".sqlfluff", "setup.cfg", "pyproject.toml", "tox.ini" }
+
+--- Config sqlfluff du projet (dossier), ou nil : .sqlfluff, ou section [sqlfluff] /
+--- [tool.sqlfluff] d'un setup.cfg / pyproject.toml / tox.ini.
+local function sqlfluff_root(bufnr)
+  local dir = vim.fs.root(bufnr, SQLFLUFF_FILES)
+  while dir do
+    for _, f in ipairs(SQLFLUFF_FILES) do
+      local path = dir .. "/" .. f
+      if vim.uv.fs_stat(path) then
+        if f == ".sqlfluff" then
+          return dir
+        end
+        local ok, lines = pcall(vim.fn.readfile, path)
+        if ok and table.concat(lines, "\n"):find("%[tool%.sqlfluff") or (ok and table.concat(lines, "\n"):find("%[sqlfluff")) then
+          return dir
+        end
+      end
+    end
+    local parent = vim.fs.dirname(dir)
+    if parent == dir then
+      return nil
+    end
+    dir = vim.fs.root(parent, SQLFLUFF_FILES)
+  end
+end
+
+--- Buffer de requête de dadbod-ui (rattaché à une connexion, ou enregistré par le panneau).
+function M.is_query_buffer(bufnr)
+  if vim.b[bufnr].dbui_db_key_name or vim.b[bufnr].db then
+    return true
+  end
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  local saved = vim.g.db_ui_save_location
+  return name ~= "" and saved ~= nil and name:sub(1, #saved) == saved
+end
+
+--- Arguments sqlfluff : dialecte postgres, sauf si la config du projet décide.
+local function sqlfluff_args(bufnr, base)
+  local args = vim.deepcopy(base)
+  if not sqlfluff_root(bufnr) then
+    table.insert(args, 2, "--dialect=postgres")
+  end
+  return args
+end
+
+require("conform").formatters.sqlfluff_pg = {
+  command = "sqlfluff",
+  args = function(_, ctx)
+    return sqlfluff_args(ctx.buf, { "format", "-" })
+  end,
+  stdin = true,
+  cwd = function(_, ctx)
+    return sqlfluff_root(ctx.buf)
+  end,
+  condition = function(_, ctx)
+    return sqlfluff_root(ctx.buf) ~= nil or M.is_query_buffer(ctx.buf)
+  end,
+}
+
+local lint = require("lint")
+lint.linters.sqlfluff_pg = function()
+  local base = require("lint.linters.sqlfluff")
+  return vim.tbl_extend("force", base, {
+    args = sqlfluff_args(vim.api.nvim_get_current_buf(), { "lint", "--format=json", "-" }),
+    cwd = sqlfluff_root(vim.api.nvim_get_current_buf()),
+  })
+end
+
+for _, ft in ipairs({ "sql", "mysql", "plsql" }) do
+  require("conform").formatters_by_ft[ft] = { "sqlfluff_pg" }
+  lint.linters_by_ft[ft] = { "sqlfluff_pg" }
+end
+
 require("manu.treesitter").install({ "sql" })
 
 return M

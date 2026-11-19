@@ -17,7 +17,18 @@ require("blink.cmp").setup({
     ghost_text = { enabled = true },
   },
   signature = { window = { border = "rounded" } },
-  sources = { default = { "lsp", "path", "snippets", "buffer" } },
+  sources = {
+    default = { "lsp", "path", "snippets", "buffer" },
+    -- Tables et colonnes de la base (vim-dadbod-completion, lang/sql.lua) : SQL seulement.
+    per_filetype = {
+      sql = { inherit_defaults = true, "dadbod" },
+      mysql = { inherit_defaults = true, "dadbod" },
+      plsql = { inherit_defaults = true, "dadbod" },
+    },
+    providers = {
+      dadbod = { name = "Base", module = "vim_dadbod_completion.blink" },
+    },
+  },
   fuzzy = { implementation = "prefer_rust_with_warning" },
 })
 
