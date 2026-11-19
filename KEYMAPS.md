@@ -313,6 +313,19 @@ par projet dans `.nvim/dap.lua`. L'interface compacte s'ouvre au démarrage d'un
 | `<leader>du` | n | Interface compacte (variables + points d'arrêt) | lua/manu/debug.lua |
 | `<leader>dU` | n | Interface complète (+ pile, surveillance, console) | lua/manu/debug.lua |
 
+## Base de données (dadbod)
+
+`<leader>D` est le groupe (pas un raccourci : il masquerait le menu). Connexions : projet
+(`.nvim/dadbod.lua`) puis DBeaver ; celles nommées `Prod…` sont en lecture seule `[RO]`.
+
+| Touche | Mode | Action | Fichier |
+|--------|------|--------|---------|
+| `<leader>Du` | n | Panneau des connexions (ouvrir/fermer) | lua/manu/lang/sql.lua |
+| `<leader>Da` | n | Ajouter une connexion | lua/manu/lang/sql.lua |
+| `<leader>Df` | n | Rattacher le buffer à une connexion | lua/manu/lang/sql.lua |
+| `<leader>Dr` | n | Renommer le buffer de requête | lua/manu/lang/sql.lua |
+| `<leader>Dq` | n | Infos de la dernière requête (durée…) | lua/manu/lang/sql.lua |
+
 ## Interface / bascules
 
 | Touche | Mode | Action | Fichier |

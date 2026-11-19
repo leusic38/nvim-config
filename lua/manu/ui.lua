@@ -119,6 +119,7 @@ wk.setup({
       { "<leader>jd", group = "JS : débogage" },
       { "<leader>v", group = "Vue" },
       { "<leader>m", group = "Markdown" },
+      { "<leader>D", group = "base de données" },
       { "<leader>gh", group = "hunks" },
       { "<leader>t", group = "terminal" },
       { "<leader>b", group = "buffers" },
