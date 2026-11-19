@@ -17,6 +17,9 @@ vim.pack.add({
 local M = {}
 
 vim.g.db_ui_use_nerd_fonts = 1
+-- Icônes de dépliage en dictionnaires (vides : icônes par défaut gardées). Sinon dadbod-ui
+-- retire deux fois les mêmes clés (sous silent!) et laisse E716 dans v:errmsg au démarrage.
+vim.g.db_ui_icons = { expanded = vim.empty_dict(), collapsed = vim.empty_dict() }
 vim.g.db_ui_save_location = vim.fn.stdpath("data") .. "/db_ui"
 vim.g.db_ui_tmp_query_location = vim.fn.stdpath("data") .. "/db_ui/tmp"
 vim.g.db_ui_show_database_icon = 1
