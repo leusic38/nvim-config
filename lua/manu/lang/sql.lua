@@ -78,6 +78,74 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- ─── Production : bandeau sur les requêtes en lecture seule ─────────────────
+
+--- Connexion de production ? URL en transactions lecture seule, ou nom « Prod… » (connexion
+--- ajoutée à la main, sans l'option).
+function M.is_production(url, name)
+  if type(url) == "string" and url:find("default_transaction_read_only", 1, true) then
+    return true
+  end
+  for _, pattern in ipairs(require("manu.dbeaver").read_only_patterns) do
+    if type(name) == "string" and name:match(pattern) then
+      return true
+    end
+  end
+  return false
+end
+
+--- Nom de la connexion d'une URL (vim.g.dbs), pour le bandeau.
+local function db_name(url)
+  for _, d in ipairs(vim.g.dbs or {}) do
+    if d.url == url then
+      return d.name
+    end
+  end
+end
+
+--- Pose ou retire le bandeau rouge de la fenêtre selon la connexion du buffer (b:db, posé
+--- par dadbod-ui sur un buffer de requête).
+function M.update_banner(win)
+  win = win or vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_win_get_buf(win)
+  local url = vim.b[buf].db
+  local name = vim.b[buf].dbui_db_key_name or db_name(url)
+  if type(url) == "string" and M.is_production(url, name) then
+    vim.wo[win].winbar = "%#ManuDbProduction#  PRODUCTION — lecture seule"
+      .. (name and ("  ·  " .. name:gsub("%%", "%%%%")) or "")
+      .. " %*"
+    vim.w[win].manu_db_banner = true
+  elseif vim.w[win].manu_db_banner then
+    vim.wo[win].winbar = ""
+    vim.w[win].manu_db_banner = nil
+  end
+end
+
+local function banner_hl()
+  local err = vim.api.nvim_get_hl(0, { name = "DiagnosticError", link = false })
+  vim.api.nvim_set_hl(0, "ManuDbProduction", { fg = "#ffffff", bg = err.fg or "#c0392b", bold = true })
+end
+banner_hl()
+
+local banner_group = vim.api.nvim_create_augroup("manu_sql_production", { clear = true })
+vim.api.nvim_create_autocmd("ColorScheme", { group = banner_group, callback = banner_hl })
+vim.api.nvim_create_autocmd({ "BufWinEnter", "BufEnter", "FileType" }, {
+  group = banner_group,
+  callback = function()
+    -- b:db est posé par dadbod-ui juste après l'ouverture du buffer.
+    vim.schedule(function()
+      M.update_banner()
+    end)
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = banner_group,
+  pattern = "DBUIOpened",
+  callback = function()
+    M.update_banner()
+  end,
+})
+
 local map = vim.keymap.set
 local function with_dbs(cmd)
   return function()

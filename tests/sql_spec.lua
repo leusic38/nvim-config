@@ -74,4 +74,25 @@ for _, k in ipairs({ "<leader>Du", "<leader>Da", "<leader>Df", "<leader>Dr", "<l
 end
 t.ok(not maps["<leader>D"], "<leader>D est un groupe, pas un raccourci")
 
+-- Bandeau production
+local prod_url
+for _, d in ipairs(dbs) do
+  if d.name == "Prod_x [RO]" then
+    prod_url = d.url
+  end
+end
+vim.g.dbs = dbs
+vim.cmd("enew")
+vim.bo.filetype = "sql"
+vim.b.db = prod_url
+sql.update_banner()
+t.ok(vim.wo.winbar:find("PRODUCTION", 1, true), "bandeau PRODUCTION sur une requête de prod")
+t.ok(vim.wo.winbar:find("Prod_x", 1, true), "bandeau : nom de la connexion")
+t.ok(vim.wo.winbar:find("ManuDbProduction", 1, true), "bandeau : surlignage rouge")
+vim.b.db = "postgresql://manu@127.0.0.1:5432/lama"
+sql.update_banner()
+t.eq(vim.wo.winbar, "", "pas de bandeau sur local_lama")
+t.ok(sql.is_production("postgresql://x@h/db", "prod_manuelle"), "nom prod… sans option : production")
+t.ok(not sql.is_production("postgresql://x@h/db", "Sandbox_main"), "Sandbox : pas production")
+
 t.finish()
