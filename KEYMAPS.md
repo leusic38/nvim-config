@@ -627,6 +627,24 @@ Prettier si le projet l'a configuré, puis markdownlint `--fix` si le projet a s
 | `<leader>mc` | n | Formater puis linter | lua/manu/lang/markdown.lua |
 | `<leader>ma` | n | Actions de code | lua/manu/lang/markdown.lua |
 
+## Base de données : buffers de dadbod-ui (buffer)
+
+Touches posées par dadbod-ui lui-même.
+
+| Touche | Mode | Action | Fichier |
+|--------|------|--------|---------|
+| `<leader>S` | nx | Requête SQL : exécuter (tout le buffer, ou la sélection) | (dadbod-ui) |
+| `<leader>W` | n | Requête SQL : enregistrer pour plus tard | (dadbod-ui) |
+| `<leader>E` | n | Requête SQL : modifier les paramètres liés | (dadbod-ui) |
+| `o` / `<CR>` | n | Panneau : ouvrir / déplier | (dadbod-ui) |
+| `S` | n | Panneau : ouvrir dans un découpage vertical | (dadbod-ui) |
+| `A` / `r` / `d` | n | Panneau : ajouter / renommer / supprimer | (dadbod-ui) |
+| `H` | n | Panneau : afficher les détails | (dadbod-ui) |
+| `q` | n | Panneau : fermer | (dadbod-ui) |
+| `<C-]>` | n | Résultat : suivre la clé étrangère | (dadbod-ui) |
+| `vic` / `yh` | n | Résultat : copier la cellule / l'en-tête | (dadbod-ui) |
+| `<leader>R` | n | Résultat : basculer la mise en page | (dadbod-ui) |
+
 ## Fenêtres utilitaires (buffer)
 
 | Touche | Mode | Action | Fichier |

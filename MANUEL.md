@@ -23,11 +23,12 @@
 10. [Twig, XML, YAML, JSON](#10-twig-xml-yaml-json)
 11. [JavaScript / TypeScript / Vue](#11-javascript--typescript--vue)
 12. [Tests et débogage](#12-tests-et-débogage)
-13. [Config par projet : le dossier `.nvim/`](#13-config-par-projet--le-dossier-nvim)
-14. [Claude : IA et agents parallèles](#14-claude--ia-et-agents-parallèles)
-15. [Entretien de la config](#15-entretien-de-la-config)
-16. [Ajouter un langage](#16-ajouter-un-langage)
-17. [Dépannage](#17-dépannage)
+13. [Base de données (façon DBeaver)](#13-base-de-données-façon-dbeaver)
+14. [Config par projet : le dossier `.nvim/`](#14-config-par-projet--le-dossier-nvim)
+15. [Claude : IA et agents parallèles](#15-claude--ia-et-agents-parallèles)
+16. [Entretien de la config](#16-entretien-de-la-config)
+17. [Ajouter un langage](#17-ajouter-un-langage)
+18. [Dépannage](#18-dépannage)
 
 ---
 
@@ -134,7 +135,7 @@ Oil remplace netrw et neo-tree : **un dossier s'édite comme un buffer texte**.
   liste, `<leader>bj` pour choisir par lettre, `<leader>bd` fermer (la fenêtre reste),
   `<leader>bo` fermer tous les autres, `<leader>bp` épingler.
 - **Onglets** (`<leader><Tab><Tab>` nouveau, `<leader><Tab>]` suivant…) : utilisés surtout pour Claude et les **worktrees** —
-  chaque onglet de worktree a son propre dossier courant (`:tcd`), voir §14.
+  chaque onglet de worktree a son propre dossier courant (`:tcd`), voir §15.
 - **Sessions** : `<leader>qs` restaure la session du dossier courant (buffers, fenêtres),
   `<leader>ql` la dernière, `<leader>qd` n'enregistre pas celle-ci.
 
@@ -197,7 +198,7 @@ Les diagnostics s'affichent **en fin de ligne**. `<leader>ud` les masque,
 
 blink.cmp propose LSP, chemins, snippets et mots du buffer. `<CR>` accepte,
 `<C-Space>` ouvre le menu, `<C-n>`/`<C-p>` naviguent, `<Tab>` saute au champ suivant d'un
-snippet. Pas d'IA dans la complétion : l'IA passe par Claude (§14).
+snippet. Pas d'IA dans la complétion : l'IA passe par Claude (§15).
 
 ### Refactoring (langages Treesitter)
 
@@ -247,7 +248,7 @@ la première sauvegarde.
 | JSON, YAML | Prettier **si config Prettier** (YAML toujours à 2 espaces) | json-lsp / yaml-language-server (schémas) |
 | Markdown | Prettier si config, puis markdownlint `--fix` si le projet a sa config | markdownlint (config de neovimanu) |
 
-SQL suivra, avec la même règle.
+SQL : sqlfluff (§13).
 
 - `<leader>uf` coupe/rétablit le formatage à l'enregistrement **partout** ;
   `<leader>uF` **pour le buffer courant** seulement (prioritaire sur le global).
@@ -361,7 +362,7 @@ Enregistrer, `-` dans le panneau de fichiers pour indexer, `<leader>gD` pour fer
 
 ### Le conteneur d'abord
 
-Quand le projet a un `.nvim/docker.lua` (§13), **ses outils tournent dans le conteneur**,
+Quand le projet a un `.nvim/docker.lua` (§14), **ses outils tournent dans le conteneur**,
 avec les binaires du projet (`bin-dir` du `composer.json`, `bin/` pour lama) : la même
 version de PHP et des outils que la CI. Si le conteneur est arrêté, rien ne tourne sur
 l'hôte à sa place : un message indique la commande pour le démarrer
@@ -519,7 +520,45 @@ rapport. Seuls les fichiers ouverts sont analysés (pas tout le dépôt).
 
 ---
 
-## 13. Config par projet : le dossier `.nvim/`
+## 13. Base de données (façon DBeaver)
+
+vim-dadbod et son panneau dadbod-ui, complétion des tables et colonnes, sqlfluff
+(PostgreSQL).
+
+### Les connexions
+
+- **Reprises de DBeaver** : pas besoin de les ressaisir. Les mots de passe sont déchiffrés
+  en mémoire à la première ouverture du panneau, jamais écrits sur disque.
+- Les connexions propres au projet se mettent dans `.nvim/dadbod.lua` (§14) ; elles
+  apparaissent en premier.
+- Les connexions dont le nom commence par **`Prod`** sont marquées **`[RO]`** et ouvrent des
+  transactions **en lecture seule** : un `UPDATE` y est refusé par PostgreSQL. Un buffer de
+  requête attaché à l'une d'elles affiche un **bandeau rouge « PRODUCTION — lecture
+  seule »**. 🛡️
+
+### Utilisation
+
+1. `<leader>Du` ouvre le panneau à gauche (`<leader>D` seul montre le menu du groupe).
+2. Dépliez une connexion (`o` / `<Entrée>`), choisissez une table : les *helpers*
+   (`List`, `Columns`, `Indexes`…) s'exécutent directement.
+3. Dans un buffer de requête, écrivez du SQL (complétion des tables et colonnes), puis
+   **`<leader>S`** pour exécuter (la requête entière, ou la sélection en visuel).
+4. `<leader>W` enregistre la requête ; `<leader>Df` rattache un fichier `.sql` quelconque à
+   une connexion ; `<leader>Dq` donne la durée de la dernière requête.
+
+Fenêtre de résultat : la moitié de l'écran, sans retour à la ligne. `zh`/`zl` pour défiler
+horizontalement, `<C-]>` suit une clé étrangère, `vic` copie une cellule.
+
+### Lint et formatage
+
+sqlfluff (dialecte PostgreSQL) **lint toujours**. Il **formate à l'enregistrement** les
+buffers de requête de dadbod-ui (des brouillons, hors projet), et les `.sql` d'un projet
+seulement si celui-ci a sa config sqlfluff (`.sqlfluff`, ou section `[sqlfluff]` d'un
+`setup.cfg` / `pyproject.toml`).
+
+---
+
+## 14. Config par projet : le dossier `.nvim/`
 
 Un dossier **`.nvim/`** à la racine d'un projet active plusieurs comportements :
 
@@ -528,6 +567,7 @@ Un dossier **`.nvim/`** à la racine d'un projet active plusieurs comportements 
 | *(le dossier lui-même)* | Le projet est automatiquement « de confiance » pour symfony-lsp      |
 | `.nvim/docker.lua`    | Projet dockerisé : les outils tournent **dans le conteneur** (§9)      |
 | `.nvim/dap.lua`       | Configurations de débogage du projet, à la place de celles par défaut |
+| `.nvim/dadbod.lua`    | Connexions de base de données du projet (en tête du panneau)          |
 
 ```lua
 -- .nvim/docker.lua (lama)
@@ -543,6 +583,15 @@ Sans entrée `node`, les outils JS vont dans le conteneur PHP s'il contient Node
 cas de lama : Node et yarn installés par nvm dans l'image `php`).
 
 ```lua
+-- .nvim/dadbod.lua
+return {
+  dbs = {
+    { name = "local", url = "postgresql://user:pass@127.0.0.1:5432/mydb" },
+  },
+}
+```
+
+```lua
 -- .nvim/dap.lua : une table par filetype, ou une fonction function(dap) … end
 return {
   php = {
@@ -554,7 +603,7 @@ return {
 
 ---
 
-## 14. Claude : IA et agents parallèles
+## 15. Claude : IA et agents parallèles
 
 ### a) Lancement ponctuel (onglet terminal)
 
@@ -596,7 +645,7 @@ Travailler sur plusieurs branches en même temps, avec **un Claude dédié à ch
 
 ---
 
-## 15. Entretien de la config
+## 16. Entretien de la config
 
 - **Où** : branche `sans-lazyvim` du dépôt nvim-config, montée en worktree dans
   `~/dotfiles/neovimanu/.config/neovimanu` (`~/.config/neovimanu` y pointe).
@@ -626,7 +675,7 @@ Travailler sur plusieurs branches en même temps, avec **un Claude dédié à ch
 
 ---
 
-## 16. Ajouter un langage
+## 17. Ajouter un langage
 
 Un langage = un fichier `lua/manu/lang/<langage>.lua`, requis à la fin de `init.lua`.
 Modèle : `lua/manu/lang/lua.lua`, dans cet ordre :
@@ -665,7 +714,7 @@ Puis : raccourcis propres au langage dans une section `(buffer)` de `KEYMAPS.md`
 
 ---
 
-## 17. Dépannage
+## 18. Dépannage
 
 | Symptôme                                   | À vérifier                                                     |
 | ------------------------------------------ | -------------------------------------------------------------- |
@@ -684,4 +733,6 @@ Puis : raccourcis propres au langage dans une section `(buffer)` de `KEYMAPS.md`
 | Un test PHP ne se lance pas                | Conteneur en marche ? `phpunit.xml(.dist)` à la racine ?       |
 | Rien ne se corrige à l'enregistrement en JS | ESLint attaché ? (`:Projet`, `<leader>cl`) Le projet a-t-il une config ESLint et son `node_modules` ? |
 | `gd` ne suit pas un import par alias (webpack) | Générer un `jsconfig.json` depuis les alias : `~/.config/neovimanu/bin/jsconfig-from-webpack <projet> [--vue2]` (fait pour lama, exclu via `.git/info/exclude`) |
+| Connexion DBeaver absente du panneau        | `openssl` installé ? DBeaver a-t-il enregistré la connexion (`data-sources.json`) ? Les connexions sont relues à chaque `:cd` |
+| Une requête de prod n'a pas le bandeau rouge | Le nom de la connexion commence-t-il par `Prod` ? (`<leader>Df` pour la rattacher) |
 | Santé générale                             | `:checkhealth`                                                 |
