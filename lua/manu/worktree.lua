@@ -18,11 +18,16 @@ local function main_root()
   return common and vim.fs.dirname(common) or nil
 end
 
+--- Worktrees du dépôt du dossier courant (le principal en premier).
+---@param opts? { quiet?: boolean, cwd?: string } quiet : pas d'erreur hors d'un dépôt git
 ---@return {path:string, branch:string, main:boolean}[]
-local function list()
-  local out, err = git({ "worktree", "list", "--porcelain" }, vim.fn.getcwd())
+local function list(opts)
+  opts = opts or {}
+  local out, err = git({ "worktree", "list", "--porcelain" }, opts.cwd or vim.fn.getcwd())
   if not out then
-    vim.notify("worktree: " .. err, vim.log.levels.ERROR)
+    if not opts.quiet then
+      vim.notify("worktree: " .. err, vim.log.levels.ERROR)
+    end
     return {}
   end
   local items, cur = {}, nil
@@ -38,6 +43,9 @@ local function list()
   end
   return items
 end
+
+M.list = list
+M.git = git
 
 -- Ouvre le worktree dans son onglet (réutilisé s'il existe déjà)
 ---@param opts? {agent?:boolean}
@@ -57,6 +65,28 @@ function M.open(path, opts)
   vim.cmd.edit(vim.fn.fnameescape(path))
   if opts and opts.agent then
     require("manu.agent").toggle()
+  end
+  -- Plusieurs worktrees ouverts : le panneau latéral les montre (sauf s'il a été fermé).
+  require("manu.worktree_panel").auto_open()
+end
+
+--- Supprime un worktree lié, après confirmation (git refuse s'il a des modifications).
+---@param wt {path:string, branch:string, main:boolean}
+---@param on_done? fun()
+function M.remove_one(wt, on_done)
+  if wt.main then
+    return vim.notify("worktree: le worktree principal ne se supprime pas", vim.log.levels.WARN)
+  end
+  if vim.fn.confirm("Supprimer " .. vim.fn.fnamemodify(wt.path, ":~") .. " ?", "&Oui\n&Non", 2) ~= 1 then
+    return
+  end
+  local _, err = git({ "worktree", "remove", wt.path }, main_root())
+  if err then
+    return vim.notify("worktree: " .. err, vim.log.levels.ERROR)
+  end
+  vim.notify("worktree supprimé (branche " .. wt.branch .. " conservée)")
+  if on_done then
+    on_done()
   end
 end
 
@@ -114,14 +144,9 @@ function M.remove()
     return vim.notify("worktree: aucun worktree lié")
   end
   pick("Supprimer un worktree", items, function(wt)
-    if vim.fn.confirm("Supprimer " .. vim.fn.fnamemodify(wt.path, ":~") .. " ?", "&Oui\n&Non", 2) ~= 1 then
-      return
-    end
-    local _, err = git({ "worktree", "remove", wt.path }, main_root())
-    if err then
-      return vim.notify("worktree: " .. err, vim.log.levels.ERROR)
-    end
-    vim.notify("worktree supprimé (branche " .. wt.branch .. " conservée)")
+    M.remove_one(wt, function()
+      require("manu.worktree_panel").refresh()
+    end)
   end)
 end
 

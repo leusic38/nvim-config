@@ -275,6 +275,7 @@ En recherche (`/`), `<C-s>` bascule les étiquettes flash.
 | `<leader>aw` | n | Worktree : changer | lua/manu/ai.lua |
 | `<leader>aW` | n | Worktree : créer + Claude | lua/manu/ai.lua |
 | `<leader>ax` | n | Worktree : supprimer | lua/manu/ai.lua |
+| `<leader>al` | n | Worktrees : panneau latéral (ouvrir/fermer) | lua/manu/worktree_panel.lua |
 | `<leader>aa` | n | Claude dans un onglet terminal | lua/manu/ai.lua |
 | `<leader>aq` | x | Envoyer la sélection à Claude (onglet) | lua/manu/ai.lua |
 | `<leader>ap` | nx | Claude expert (stacks détectées) | lua/manu/ai.lua |
@@ -644,6 +645,21 @@ Touches posées par dadbod-ui lui-même.
 | `<C-]>` | n | Résultat : suivre la clé étrangère | (dadbod-ui) |
 | `vic` / `yh` | n | Résultat : copier la cellule / l'en-tête | (dadbod-ui) |
 | `<leader>R` | n | Résultat : basculer la mise en page | (dadbod-ui) |
+
+## Panneau des worktrees (buffer)
+
+S'ouvre tout seul quand un 2e worktree est ouvert dans un onglet (sauf s'il a été fermé à la
+main) ; suit l'onglet courant. `●` worktree courant, `◆` principal, `±` modifications,
+`↑`/`↓` avance/retard, `onglet` ouvert, `claude` session sidekick.
+
+| Touche | Mode | Action | Fichier |
+|--------|------|--------|---------|
+| `<CR>` | n | Aller au worktree (son onglet) | lua/manu/worktree_panel.lua |
+| `a` | n | Aller au worktree et afficher son Claude | lua/manu/worktree_panel.lua |
+| `c` | n | Créer un worktree (+ Claude) | lua/manu/worktree_panel.lua |
+| `d` | n | Supprimer le worktree (confirmation) | lua/manu/worktree_panel.lua |
+| `r` | n | Rafraîchir | lua/manu/worktree_panel.lua |
+| `q` | n | Fermer le panneau (plus de réouverture auto) | lua/manu/worktree_panel.lua |
 
 ## Fenêtres utilitaires (buffer)
 

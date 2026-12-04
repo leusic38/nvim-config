@@ -642,6 +642,14 @@ Travailler sur plusieurs branches en même temps, avec **un Claude dédié à ch
 | `<leader>af` | Envoyer le fichier                                 |
 | `<leader>av` | Envoyer la sélection                               |
 | `<leader>ai` | Prompts prédéfinis (expliquer, corriger, tester…)  |
+| `<leader>al` | Panneau latéral des worktrees                      |
+
+**Panneau des worktrees** : dès qu'un 2e worktree est ouvert dans un onglet, un panneau à
+gauche les liste tous, avec pour chacun le nombre de fichiers modifiés (`±3`), l'avance ou le
+retard sur la branche suivie (`↑1`), s'il est ouvert dans un onglet et si un Claude y tourne.
+`●` marque celui de l'onglet courant, `◆` le dépôt principal. Dans le panneau : `<CR>` y va,
+`a` y va et affiche son Claude, `c` en crée un, `d` le supprime, `r` rafraîchit, `q` ferme
+(il ne se rouvre plus tout seul ensuite ; `<leader>al` le rouvre). Il suit l'onglet courant.
 
 ---
 
