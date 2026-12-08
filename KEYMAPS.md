@@ -192,6 +192,7 @@ Formatage à l'enregistrement seulement si le projet a la config du formateur.
 | `<C-/>` | nt | Terminal (racine du projet) | lua/manu/terminal.lua |
 | `<C-_>` | nt | Terminal (racine du projet), variante de `<C-/>` | lua/manu/terminal.lua |
 | `<leader>od` | n | Lazydocker (conteneurs) | lua/manu/terminal.lua |
+| `<leader>oa` | n | e1s (AWS ECS) | lua/manu/terminal.lua |
 
 ## Git
 

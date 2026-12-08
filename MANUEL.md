@@ -60,6 +60,7 @@ quand on ferme le dernier buffer (plutôt qu'un `[No Name]` vide).
 | `<C-Bslash>`              | Terminal flottant persistant (`Ctrl+\`)          |
 | `<leader>gg`              | Lazygit                                          |
 | `<leader>od`              | Lazydocker (conteneurs du projet)                |
+| `<leader>oa`              | e1s : services ECS sur AWS (choix du profil)     |
 | `<leader>as`              | Claude du projet courant                         |
 | `<leader>K`               | Afficher `KEYMAPS.md` dans une fenêtre flottante |
 | `<leader>M` / `<leader>H` | Ce manuel, dans Neovim / dans le navigateur      |
@@ -270,6 +271,9 @@ SQL : sqlfluff (§13).
   `<C-Space>` passe en mode normal sans fermer (pour copier, utiliser `<leader>`…),
   `<C-h>` `<C-j>` `<C-k>` `<C-l>` changent de fenêtre.
 - `<leader>od` ouvre **lazydocker** en plein écran, à la racine du projet (voir §7.1).
+- `<leader>oa` ouvre **e1s** (console AWS ECS) en plein écran : choix du profil AWS
+  (`aws configure list-profiles`), puis `aws sso login` d'abord si la session a expiré.
+  Dans e1s, `?` affiche l'aide, `q` revient à Neovim.
 
 ### 7.1 Lazydocker au quotidien
 
