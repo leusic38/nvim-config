@@ -6,6 +6,7 @@
 --                             s'affiche à la place d'Oil.
 -- Pas d'accueil si on ouvre un fichier, plusieurs arguments, ou du texte sur l'entrée
 -- standard (nn -). :Accueil la rouvre à tout moment.
+-- Elle revient aussi quand on ferme le dernier buffer (au lieu d'un [No Name] vide).
 
 local M = {}
 
@@ -286,6 +287,45 @@ vim.api.nvim_create_autocmd("VimEnter", {
         pcall(vim.api.nvim_buf_delete, b, { force = true })
       end
     end
+  end,
+})
+
+--- Le buffer courant est-il le [No Name] vide laissé par la fermeture du dernier buffer ?
+local function only_empty_buffer()
+  local buf = vim.api.nvim_get_current_buf()
+  if vim.api.nvim_win_get_config(0).relative ~= "" then
+    return false
+  end
+  if vim.api.nvim_buf_get_name(buf) ~= "" or vim.bo[buf].buftype ~= "" or vim.bo[buf].modified then
+    return false
+  end
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, false)
+  if #lines > 1 or (lines[1] or "") ~= "" then
+    return false
+  end
+  for _, b in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+    if b.bufnr ~= buf then
+      return false
+    end
+  end
+  return true
+end
+
+-- Dernier buffer fermé (<leader>bd, bufferline, :bd…) : l'accueil plutôt qu'un [No Name].
+vim.api.nvim_create_autocmd("BufDelete", {
+  group = vim.api.nvim_create_augroup("manu_dashboard_last_buf", { clear = true }),
+  callback = function(args)
+    if not vim.bo[args.buf].buflisted then
+      return
+    end
+    vim.schedule(function()
+      if vim.v.exiting ~= vim.NIL or not only_empty_buffer() then
+        return
+      end
+      local empty = vim.api.nvim_get_current_buf()
+      M.open()
+      pcall(vim.api.nvim_buf_delete, empty, { force = true })
+    end)
   end,
 })
 
