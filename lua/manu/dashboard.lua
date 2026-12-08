@@ -53,6 +53,9 @@ local ACTIONS = {
   { "G", "Lazygit", "<leader>gg", function()
     require("manu.terminal").float_cmd("lazygit", { cwd = cwd() })
   end },
+  { "d", "Lazydocker", "<leader>od", function()
+    require("manu.terminal").float_cmd("lazydocker", { cwd = cwd() })
+  end },
   { "a", "Claude (sidekick)", "<leader>as", feed("<leader>as") },
   { "c", "Config Neovim", "<leader>fc", function()
     require("fzf-lua").files({ cwd = vim.fn.stdpath("config") })

@@ -41,8 +41,8 @@
 | `nn fichier.php`          | Le fichier, directement (pas d'accueil)                     |
 
 Sur l'accueil, une lettre lance l'action (`f` fichier, `r` récents, `g` grep, `s` session,
-`e` Oil, `G` lazygit, `a` Claude, `q` quitter…) et `1` à `5` rouvrent les derniers fichiers
-du dossier. `:Accueil` la rouvre à tout moment.
+`e` Oil, `G` lazygit, `d` lazydocker, `a` Claude, `q` quitter…) et `1` à `5` rouvrent les
+derniers fichiers du dossier. `:Accueil` la rouvre à tout moment.
 
 ---
 

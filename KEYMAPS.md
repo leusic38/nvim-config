@@ -469,6 +469,7 @@ Affichée par `nn` seul ou `nn <dossier>` (Neovim se place alors dans le dossier
 | `e` | n | Explorer le dossier (Oil) | lua/manu/dashboard.lua |
 | `n` | n | Nouveau fichier | lua/manu/dashboard.lua |
 | `G` | n | Lazygit | lua/manu/dashboard.lua |
+| `d` | n | Lazydocker | lua/manu/dashboard.lua |
 | `a` | n | Claude (sidekick) | lua/manu/dashboard.lua |
 | `c` | n | Config Neovim | lua/manu/dashboard.lua |
 | `m` | n | Manuel | lua/manu/dashboard.lua |

@@ -8,7 +8,7 @@ local maps = {}
 for _, m in ipairs(vim.api.nvim_buf_get_keymap(0, "n")) do
   maps[m.lhs] = true
 end
-for _, k in ipairs({ "f", "r", "g", "s", "e", "n", "G", "c", "m", "q", "<CR>" }) do
+for _, k in ipairs({ "f", "r", "g", "s", "e", "n", "G", "d", "c", "m", "q", "<CR>" }) do
   t.ok(maps[k], "touche d'accueil " .. k)
 end
 t.eq(#vim.fn.getbufinfo({ buflisted = 1 }), 0, "aucun buffer listé (pas de [No Name] parasite)")
