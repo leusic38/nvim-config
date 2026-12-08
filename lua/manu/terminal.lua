@@ -51,7 +51,9 @@ require("toggleterm").setup({
 local Terminal = require("toggleterm.terminal").Terminal
 
 --- Lance `cmd` dans un terminal flottant (90 %, bordure arrondie) qui se ferme à sa sortie.
---- Les touches (dont <Esc>) vont au programme. Erreur si `cmd` n'est pas exécutable.
+--- Les touches (dont <Esc>) vont au programme ; <C-q> arrête le programme et ferme la fenêtre,
+--- de même que fermer la fenêtre (:q) : rien ne continue en arrière-plan (e1s garde des
+--- droits AWS tant qu'il tourne). Erreur si `cmd` n'est pas exécutable.
 ---@param cmd string
 ---@param opts? { cwd?: string }
 function M.float_cmd(cmd, opts)
@@ -72,8 +74,22 @@ function M.float_cmd(cmd, opts)
       width = math.floor(vim.o.columns * 0.9),
       height = math.floor(vim.o.lines * 0.9),
     },
-    on_open = function()
+    on_open = function(t)
       vim.cmd("startinsert!")
+      local function stop()
+        pcall(vim.fn.jobstop, t.job_id)
+        if vim.api.nvim_buf_is_valid(t.bufnr) then
+          pcall(vim.api.nvim_buf_delete, t.bufnr, { force = true })
+        end
+      end
+      vim.keymap.set({ "t", "n" }, "<C-q>", stop, { buffer = t.bufnr, desc = "Arrêter et fermer" })
+      vim.api.nvim_create_autocmd("WinClosed", {
+        pattern = tostring(t.window),
+        once = true,
+        callback = function()
+          vim.schedule(stop)
+        end,
+      })
     end,
   })
   term:open()

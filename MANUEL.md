@@ -277,7 +277,9 @@ SQL : sqlfluff (§13).
   `human-*` ou `admin-*`, lancé par `aws-vault exec <profil> -- e1s` (les droits AWS
   n'existent que dans e1s). Au premier appel, aws-vault ouvre la connexion SSO dans le
   navigateur. `human-sessionmanager-prod` pour la prod (ECS exec compris), `admin-sandbox`
-  pour la sandbox. Dans e1s, `?` affiche l'aide, `q` revient à Neovim.
+  pour la sandbox. Dans e1s, `?` affiche l'aide, `Échap` remonte d'un écran.
+- **`<C-q>`** arrête et ferme ces fenêtres plein écran (e1s, lazygit, lazydocker). Fermer la
+  fenêtre autrement (`:q`) arrête aussi le programme : rien ne reste en arrière-plan.
 
 ### 7.1 Lazydocker au quotidien
 
