@@ -59,6 +59,7 @@ quand on ferme le dernier buffer (plutôt qu'un `[No Name]` vide).
 | `<leader>ca`              | Actions de code (imports, quick-fix…)            |
 | `<C-Bslash>`              | Terminal flottant persistant (`Ctrl+\`)          |
 | `<leader>gg`              | Lazygit                                          |
+| `<leader>od`              | Lazydocker (conteneurs du projet)                |
 | `<leader>as`              | Claude du projet courant                         |
 | `<leader>K`               | Afficher `KEYMAPS.md` dans une fenêtre flottante |
 | `<leader>M` / `<leader>H` | Ce manuel, dans Neovim / dans le navigateur      |
@@ -268,8 +269,52 @@ SQL : sqlfluff (§13).
 - Dans le terminal : `Échap` **ferme la fenêtre** (le terminal continue de tourner),
   `<C-Space>` passe en mode normal sans fermer (pour copier, utiliser `<leader>`…),
   `<C-h>` `<C-j>` `<C-k>` `<C-l>` changent de fenêtre.
-- `<leader>od` ouvre **lazydocker** en plein écran, à la racine du projet (il y trouve le
-  `docker-compose.yml`). `?` pour l'aide, `q` pour revenir.
+- `<leader>od` ouvre **lazydocker** en plein écran, à la racine du projet (voir §7.1).
+
+### 7.1 Lazydocker au quotidien
+
+`<leader>od` ouvre lazydocker en plein écran **dans Neovim**, à la racine du projet : il
+y trouve le `docker-compose.yml` et affiche les services du projet. `q` pour revenir,
+**`?` affiche l'aide du panneau courant**. `Échap` va à lazydocker (sortir du panneau
+principal), pas à Neovim.
+
+**Les panneaux** — `1` à `6` ou `Tab`/`h`/`l` pour passer de l'un à l'autre, `j`/`k`
+pour se déplacer dedans, `/` pour filtrer la liste :
+
+| N° | Panneau    | Ce qu'on y fait                                        |
+| -- | ---------- | ------------------------------------------------------ |
+| 1  | Project    | Projet compose courant, logs de tout le projet (`m`)   |
+| 2  | Services   | Les services du `docker-compose.yml` : le plus utile   |
+| 3  | Containers | Tous les conteneurs de la machine                      |
+| 4  | Images     | Images locales                                         |
+| 5  | Volumes    | Volumes                                                |
+| 6  | Networks   | Réseaux                                                |
+
+À droite, le **panneau principal** montre logs, stats, config… de l'élément sélectionné :
+`[` / `]` changent d'onglet, `Entrée` y entre (pour défiler), `Échap` en sort.
+`+` / `_` agrandissent / réduisent la vue.
+
+**Services (panneau 2)** et **Containers (panneau 3)** :
+
+| Touche | Action                                                     |
+| ------ | ---------------------------------------------------------- |
+| `u`    | Démarrer le service (`docker compose up`) — Services seul  |
+| `S`    | Relancer un service arrêté — Services seul                 |
+| `s`    | Arrêter                                                    |
+| `r`    | Redémarrer (`R` : choix du redémarrage, Services seul)     |
+| `p`    | Mettre en pause / reprendre                                |
+| `m`    | Logs en continu                                            |
+| `E`    | **Shell dans le conteneur**                                |
+| `a`    | S'attacher au processus principal                          |
+| `w`    | Ouvrir dans le navigateur (premier port exposé)            |
+| `d`    | Supprimer le(s) conteneur(s) (⚠️ confirmation demandée)     |
+| `e`    | Afficher / masquer les conteneurs arrêtés — Containers seul |
+
+**Tout le projet (panneau 2)** : `U` up, `D` down.
+
+**Ménage (panneaux 4 à 6)** : `d` supprime l'image / le volume / le réseau, `b` ouvre les
+commandes groupées (ex. *prune* des images inutilisées). ⚠️ Supprimer un volume efface
+ses données (base de données comprise).
 
 ---
 
