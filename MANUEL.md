@@ -278,8 +278,9 @@ SQL : sqlfluff (§13).
   n'existent que dans e1s). Au premier appel, aws-vault ouvre la connexion SSO dans le
   navigateur. `human-sessionmanager-prod` pour la prod (ECS exec compris), `admin-sandbox`
   pour la sandbox. Dans e1s, `?` affiche l'aide, `Échap` remonte d'un écran.
-- **`<C-q>`** arrête et ferme ces fenêtres plein écran (e1s, lazygit, lazydocker). Fermer la
-  fenêtre autrement (`:q`) arrête aussi le programme : rien ne reste en arrière-plan.
+- **`<C-q>`** arrête et ferme ces fenêtres plein écran (e1s, lazygit, lazydocker), tout comme
+  `<C-c>` si la fenêtre est sortie du mode terminal. Fermer la fenêtre autrement (`:q`) arrête
+  aussi le programme : rien ne reste en arrière-plan.
 
 ### 7.1 Lazydocker au quotidien
 

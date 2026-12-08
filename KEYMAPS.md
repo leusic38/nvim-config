@@ -421,6 +421,7 @@ modifications (renommer, créer, supprimer).
 | `<C-Space>` | t | Mode normal sans fermer | lua/manu/terminal.lua |
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | t | Aller à la fenêtre voisine | lua/manu/terminal.lua |
 | `<C-q>` | tn | Arrêter et fermer (lazygit, lazydocker, e1s) | lua/manu/terminal.lua |
+| `<C-c>` | n | Arrêter et fermer, hors mode terminal (lazygit, lazydocker, e1s) | lua/manu/terminal.lua |
 
 ## Git (buffer)
 

@@ -51,9 +51,9 @@ require("toggleterm").setup({
 local Terminal = require("toggleterm.terminal").Terminal
 
 --- Lance `cmd` dans un terminal flottant (90 %, bordure arrondie) qui se ferme à sa sortie.
---- Les touches (dont <Esc>) vont au programme ; <C-q> arrête le programme et ferme la fenêtre,
---- de même que fermer la fenêtre (:q) : rien ne continue en arrière-plan (e1s garde des
---- droits AWS tant qu'il tourne). Erreur si `cmd` n'est pas exécutable.
+--- Les touches (dont <Esc>) vont au programme. <C-q> (et <C-c> hors mode terminal) arrête le
+--- programme et ferme la fenêtre ; fermer la fenêtre (:q) l'arrête aussi : rien ne continue en
+--- arrière-plan (e1s garde des droits AWS tant qu'il tourne). Erreur si `cmd` n'est pas exécutable.
 ---@param cmd string
 ---@param opts? { cwd?: string }
 function M.float_cmd(cmd, opts)
@@ -83,6 +83,17 @@ function M.float_cmd(cmd, opts)
         end
       end
       vim.keymap.set({ "t", "n" }, "<C-q>", stop, { buffer = t.bufnr, desc = "Arrêter et fermer" })
+      -- Sorti du mode terminal (clic, retour du navigateur…) : <C-c> ferme quand même, et
+      -- revenir dans la fenêtre rend les touches au programme.
+      vim.keymap.set("n", "<C-c>", stop, { buffer = t.bufnr, desc = "Arrêter et fermer" })
+      vim.api.nvim_create_autocmd({ "WinEnter", "FocusGained" }, {
+        buffer = t.bufnr,
+        callback = function()
+          if vim.api.nvim_get_current_buf() == t.bufnr then
+            vim.cmd("startinsert")
+          end
+        end,
+      })
       vim.api.nvim_create_autocmd("WinClosed", {
         pattern = tostring(t.window),
         once = true,
