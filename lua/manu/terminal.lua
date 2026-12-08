@@ -148,49 +148,46 @@ map("n", "<leader>od", function()
   M.float_cmd("lazydocker", { cwd = M.root() })
 end, { desc = "Lazydocker (conteneurs)" })
 
---- Commande shell qui lance e1s (ECS) sur `profile` ; avec `login`, fait d'abord
---- `aws sso login` (session SSO expirée).
+--- Commande shell qui lance e1s (ECS) avec les droits de `profile`, via aws-vault : les
+--- credentials n'existent que dans ce sous-process (rien dans le shell ni dans Neovim).
 ---@param profile string
----@param login? boolean
 ---@return string
-function M.e1s_cmd(profile, login)
-  local p = vim.fn.shellescape(profile)
-  local cmd = "e1s --profile " .. p
-  if login then
-    cmd = "aws sso login --profile " .. p .. " && " .. cmd
+function M.e1s_cmd(profile)
+  return "aws-vault exec " .. vim.fn.shellescape(profile) .. " -- e1s --region eu-west-3"
+end
+
+--- Profils proposés à e1s : ceux de l'humain (human-*, puis admin-*). Jamais les agent-* :
+--- avec aws-vault, ils ouvriraient la connexion SSO sous l'identité humaine.
+---@param profiles string[]
+---@return string[]
+function M.e1s_profiles(profiles)
+  local human, admin = {}, {}
+  for _, p in ipairs(profiles) do
+    if p:match("^human%-") then
+      table.insert(human, p)
+    elseif p:match("^admin%-") then
+      table.insert(admin, p)
+    end
   end
-  return cmd
+  return vim.list_extend(human, admin)
 end
 
---- Lance e1s sur `profile`, en se reconnectant d'abord en SSO si la session a expiré.
----@param profile string
-local function e1s_open(profile)
-  vim.system({ "aws", "sts", "get-caller-identity", "--profile", profile }, { text = true }, function(res)
-    vim.schedule(function()
-      M.float_cmd(M.e1s_cmd(profile, res.code ~= 0))
-    end)
-  end)
-end
-
--- e1s (console AWS ECS) : choix du profil AWS, puis e1s en plein écran.
+-- e1s (console AWS ECS) : choix du profil AWS, puis aws-vault exec … -- e1s en plein écran.
 map("n", "<leader>oa", function()
-  for _, exe in ipairs({ "e1s", "aws" }) do
+  for _, exe in ipairs({ "e1s", "aws", "aws-vault" }) do
     if vim.fn.executable(exe) == 0 then
       vim.notify(exe .. " introuvable dans le PATH", vim.log.levels.ERROR)
       return
     end
   end
-  local profiles = vim.fn.systemlist({ "aws", "configure", "list-profiles" })
-  if vim.v.shell_error ~= 0 or #profiles == 0 then
-    vim.notify("Aucun profil AWS (aws configure list-profiles)", vim.log.levels.ERROR)
+  local profiles = M.e1s_profiles(vim.fn.systemlist({ "aws", "configure", "list-profiles" }))
+  if #profiles == 0 then
+    vim.notify("Aucun profil AWS human-* ou admin-* dans ~/.aws/config", vim.log.levels.ERROR)
     return
   end
-  if #profiles == 1 then
-    return e1s_open(profiles[1])
-  end
-  vim.ui.select(profiles, { prompt = "Profil AWS" }, function(choice)
+  vim.ui.select(profiles, { prompt = "Profil AWS (aws-vault)" }, function(choice)
     if choice then
-      e1s_open(choice)
+      M.float_cmd(M.e1s_cmd(choice))
     end
   end)
 end, { desc = "e1s (AWS ECS)" })

@@ -17,11 +17,15 @@ t.eq(od and od.desc, "Lazydocker (conteneurs)", "<leader>od = Lazydocker")
 t.ok(has("n", "<leader>gg"), "<leader>gg (lazygit)")
 local oa = has("n", "<leader>oa")
 t.eq(oa and oa.desc, "e1s (AWS ECS)", "<leader>oa = e1s")
-t.eq(term.e1s_cmd("Prod-1"), "e1s --profile 'Prod-1'", "e1s : profil")
 t.eq(
-  term.e1s_cmd("Prod-1", true),
-  "aws sso login --profile 'Prod-1' && e1s --profile 'Prod-1'",
-  "e1s : connexion SSO d'abord si session expirée"
+  term.e1s_cmd("human-sessionmanager-prod"),
+  "aws-vault exec 'human-sessionmanager-prod' -- e1s --region eu-west-3",
+  "e1s : via aws-vault"
+)
+t.eq(
+  term.e1s_profiles({ "agent-observability-prod", "admin-sandbox", "human-sessionmanager-prod", "autre" }),
+  { "human-sessionmanager-prod", "admin-sandbox" },
+  "e1s : profils human-* puis admin-*, jamais agent-*"
 )
 
 local config_real = vim.uv.fs_realpath(vim.fn.stdpath("config"))

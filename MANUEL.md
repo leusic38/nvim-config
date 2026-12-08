@@ -273,9 +273,11 @@ SQL : sqlfluff (§13).
   `<C-Space>` passe en mode normal sans fermer (pour copier, utiliser `<leader>`…),
   `<C-h>` `<C-j>` `<C-k>` `<C-l>` changent de fenêtre.
 - `<leader>od` ouvre **lazydocker** en plein écran, à la racine du projet (voir §7.1).
-- `<leader>oa` ouvre **e1s** (console AWS ECS) en plein écran : choix du profil AWS
-  (`aws configure list-profiles`), puis `aws sso login` d'abord si la session a expiré.
-  Dans e1s, `?` affiche l'aide, `q` revient à Neovim.
+- `<leader>oa` ouvre **e1s** (console AWS ECS) en plein écran : choix d'un profil
+  `human-*` ou `admin-*`, lancé par `aws-vault exec <profil> -- e1s` (les droits AWS
+  n'existent que dans e1s). Au premier appel, aws-vault ouvre la connexion SSO dans le
+  navigateur. `human-sessionmanager-prod` pour la prod (ECS exec compris), `admin-sandbox`
+  pour la sandbox. Dans e1s, `?` affiche l'aide, `q` revient à Neovim.
 
 ### 7.1 Lazydocker au quotidien
 
