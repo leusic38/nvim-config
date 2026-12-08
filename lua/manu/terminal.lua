@@ -50,7 +50,8 @@ require("toggleterm").setup({
 
 local Terminal = require("toggleterm.terminal").Terminal
 
---- Lance `cmd` dans un terminal flottant (90 %, bordure arrondie) qui se ferme à sa sortie.
+--- Lance `cmd` dans un terminal flottant (90 %, bordure arrondie) qui se ferme quand le
+--- programme se termine normalement ; s'il échoue, la fenêtre reste pour lire l'erreur (`q`).
 --- Les touches (dont <Esc>) vont au programme. <C-q> (et <C-c> hors mode terminal) arrête le
 --- programme et ferme la fenêtre ; fermer la fenêtre (:q) l'arrête aussi : rien ne continue en
 --- arrière-plan (e1s garde des droits AWS tant qu'il tourne). Erreur si `cmd` n'est pas exécutable.
@@ -63,33 +64,48 @@ function M.float_cmd(cmd, opts)
     vim.notify(exe .. " introuvable dans le PATH", vim.log.levels.ERROR)
     return
   end
-  local term = Terminal:new({
+  local term
+  local function stop()
+    pcall(vim.fn.jobstop, term.job_id)
+    if term.window and vim.api.nvim_win_is_valid(term.window) then
+      pcall(vim.api.nvim_win_close, term.window, true)
+    end
+    if term.bufnr and vim.api.nvim_buf_is_valid(term.bufnr) then
+      pcall(vim.api.nvim_buf_delete, term.bufnr, { force = true })
+    end
+  end
+  term = Terminal:new({
     cmd = cmd,
     dir = opts.cwd or M.root(),
     direction = "float",
     hidden = true,
-    close_on_exit = true,
+    close_on_exit = false,
     float_opts = {
       border = "rounded",
       width = math.floor(vim.o.columns * 0.9),
       height = math.floor(vim.o.lines * 0.9),
     },
+    on_exit = function(_, _, code)
+      vim.schedule(function()
+        if code == 0 then
+          stop()
+        elseif term.bufnr and vim.api.nvim_buf_is_valid(term.bufnr) then
+          vim.cmd("stopinsert")
+          vim.keymap.set("n", "q", stop, { buffer = term.bufnr, desc = "Fermer" })
+          vim.notify(exe .. " a échoué (code " .. code .. ") : q pour fermer", vim.log.levels.WARN)
+        end
+      end)
+    end,
     on_open = function(t)
       vim.cmd("startinsert!")
-      local function stop()
-        pcall(vim.fn.jobstop, t.job_id)
-        if vim.api.nvim_buf_is_valid(t.bufnr) then
-          pcall(vim.api.nvim_buf_delete, t.bufnr, { force = true })
-        end
-      end
       vim.keymap.set({ "t", "n" }, "<C-q>", stop, { buffer = t.bufnr, desc = "Arrêter et fermer" })
       -- Sorti du mode terminal (clic, retour du navigateur…) : <C-c> ferme quand même, et
-      -- revenir dans la fenêtre rend les touches au programme.
+      -- revenir dans la fenêtre rend les touches au programme (s'il tourne encore).
       vim.keymap.set("n", "<C-c>", stop, { buffer = t.bufnr, desc = "Arrêter et fermer" })
       vim.api.nvim_create_autocmd({ "WinEnter", "FocusGained" }, {
         buffer = t.bufnr,
         callback = function()
-          if vim.api.nvim_get_current_buf() == t.bufnr then
+          if vim.api.nvim_get_current_buf() == t.bufnr and vim.fn.jobwait({ t.job_id }, 0)[1] == -1 then
             vim.cmd("startinsert")
           end
         end,

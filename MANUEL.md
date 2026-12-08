@@ -280,7 +280,8 @@ SQL : sqlfluff (§13).
   pour la sandbox. Dans e1s, `?` affiche l'aide, `Échap` remonte d'un écran.
 - **`<C-q>`** arrête et ferme ces fenêtres plein écran (e1s, lazygit, lazydocker), tout comme
   `<C-c>` si la fenêtre est sortie du mode terminal. Fermer la fenêtre autrement (`:q`) arrête
-  aussi le programme : rien ne reste en arrière-plan.
+  aussi le programme : rien ne reste en arrière-plan. Si le programme échoue (connexion AWS
+  refusée…), la fenêtre reste ouverte pour lire l'erreur : `q` la ferme.
 
 ### 7.1 Lazydocker au quotidien
 
