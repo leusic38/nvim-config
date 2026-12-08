@@ -53,6 +53,24 @@ map("n", "<leader>aw", worktree("switch"), { desc = "Worktree : changer" })
 map("n", "<leader>aW", worktree("create"), { desc = "Worktree : créer + Claude" })
 map("n", "<leader>ax", worktree("remove"), { desc = "Worktree : supprimer" })
 
+-- Fenêtre Claude non active : elle suit la sortie. Un terminal ne défile tout seul que si son
+-- curseur est sur la dernière ligne ; en quittant la fenêtre, le curseur reste dans la zone de
+-- saisie de Claude, et la progression ne s'affichait plus avant de revenir en insertion.
+vim.api.nvim_create_autocmd("WinLeave", {
+  group = vim.api.nvim_create_augroup("manu_sidekick_follow", { clear = true }),
+  callback = function()
+    local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+    if not vim.b[buf].sidekick_cli or vim.bo[buf].buftype ~= "terminal" then
+      return
+    end
+    vim.schedule(function()
+      if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf and win ~= vim.api.nvim_get_current_win() then
+        vim.api.nvim_win_set_cursor(win, { vim.api.nvim_buf_line_count(buf), 0 })
+      end
+    end)
+  end,
+})
+
 -- ─── Claude dans un onglet terminal ────────────────────────────────────────
 
 local function claude_tab(args, cwd)

@@ -57,4 +57,24 @@ require("manu.worktree").switch()
 vim.ui.select = select
 t.ok(captured and captured:find("^● "), "worktree courant marqué ● (" .. tostring(captured) .. ")")
 
+
+-- Fenêtre Claude quittée : curseur en bas, pour qu'elle suive la sortie.
+vim.cmd("vsplit | enew")
+local cwin = vim.api.nvim_get_current_win()
+vim.fn.jobstart({ "sh", "-c", "seq 1 80; sleep 5" }, { term = true })
+vim.b.sidekick_cli = { name = "claude" }
+t.wait(function()
+  return #vim.api.nvim_buf_get_lines(0, 0, -1, false) > 80
+end, 3000)
+vim.api.nvim_win_set_cursor(cwin, { 1, 0 })
+vim.cmd("wincmd p")
+t.wait(function()
+  return vim.api.nvim_win_get_cursor(cwin)[1] > 1
+end, 1000)
+t.eq(
+  vim.api.nvim_win_get_cursor(cwin)[1],
+  vim.api.nvim_buf_line_count(vim.api.nvim_win_get_buf(cwin)),
+  "fenêtre Claude quittée : curseur sur la dernière ligne (suit la sortie)"
+)
+
 t.finish()

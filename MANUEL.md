@@ -680,7 +680,9 @@ Travailler sur plusieurs branches en même temps, avec **un Claude dédié à ch
 - chaque **worktree** git s'ouvre dans **son propre onglet**, avec son dossier courant ;
 - les raccourcis visent **toujours le Claude du dossier de l'onglet courant** ;
 - les sessions tournent dans **tmux** : elles **survivent à la fermeture de Neovim**,
-  `<leader>as` les reprend.
+  `<leader>as` les reprend ;
+- la fenêtre de Claude **suit sa progression même quand on travaille ailleurs** (pas besoin
+  d'y revenir en insertion pour voir la suite).
 
 **Workflow type :**
 
