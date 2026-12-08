@@ -96,7 +96,9 @@ quand on ferme le dernier buffer (plutôt qu'un `[No Name]` vide).
 | `<leader>sR`      | Reprendre la dernière recherche               |
 
 La **racine du projet** est le premier dossier parent qui contient `.git`,
-`composer.json` ou `package.json` (sinon le dossier courant).
+`composer.json` ou `package.json` (sinon le dossier courant). Elle suit le fichier ouvert,
+sauf s'il est hors du projet du dossier courant : un fichier de la config Neovim ouvert
+depuis lama (`<leader>fc`, `c` sur l'accueil) ne fait pas basculer `<leader>ff` sur la config.
 
 La recherche de fichiers **inclut les fichiers cachés et ignorés par git**, mais exclut
 `vendor`, `node_modules`, `dist`, `build`, `cache`, `.git` et `.claude`. Elle est
