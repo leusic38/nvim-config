@@ -70,6 +70,26 @@ function M.open(path, opts)
   require("manu.worktree_panel").auto_open()
 end
 
+-- Ferme les sessions tmux (le Claude de sidekick) qui tournent dans le worktree supprimé : leur
+-- dossier n'existe plus, elles ne servent plus à rien.
+local function kill_tmux_sessions(path)
+  local res = vim.system({ "tmux", "list-panes", "-a", "-F", "#{session_name}\t#{pane_start_path}" }, { text = true })
+    :wait()
+  if res.code ~= 0 then
+    return
+  end
+  path = vim.fs.normalize(path)
+  local killed = {}
+  for line in res.stdout:gmatch("[^\n]+") do
+    local name, dir = line:match("^(.-)\t(.*)$")
+    dir = dir and vim.fs.normalize(dir)
+    if name and not killed[name] and (dir == path or vim.startswith(dir, path .. "/")) then
+      killed[name] = true
+      vim.system({ "tmux", "kill-session", "-t", "=" .. name }):wait()
+    end
+  end
+end
+
 --- Supprime un worktree lié, après confirmation (git refuse s'il a des modifications).
 ---@param wt {path:string, branch:string, main:boolean}
 ---@param on_done? fun()
@@ -85,6 +105,7 @@ function M.remove_one(wt, on_done)
     return vim.notify("worktree: " .. err, vim.log.levels.ERROR)
   end
   vim.notify("worktree supprimé (branche " .. wt.branch .. " conservée)")
+  kill_tmux_sessions(wt.path)
   if on_done then
     on_done()
   end
