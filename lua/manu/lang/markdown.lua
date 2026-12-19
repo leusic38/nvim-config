@@ -72,5 +72,29 @@ vim.api.nvim_create_autocmd("FileType", {
       end)
     end, "Markdown : formater puis linter")
     bmap("<leader>ma", vim.lsp.buf.code_action, "Markdown : actions de code")
+    -- mdview lit le fichier sur le disque : on enregistre d'abord, sinon
+    -- l'aperçu montrerait la version d'avant. Lancé en asynchrone car mdview
+    -- peut attendre le choix du profil dans dmenu.
+    bmap("<leader>mp", function()
+      if vim.fn.executable("mdview") == 0 then
+        vim.notify("mdview introuvable dans le PATH", vim.log.levels.ERROR)
+        return
+      end
+      local file = vim.api.nvim_buf_get_name(ev.buf)
+      if file == "" then
+        vim.notify("Aperçu : le buffer n'a pas de fichier", vim.log.levels.WARN)
+        return
+      end
+      vim.api.nvim_buf_call(ev.buf, function()
+        vim.cmd("silent update")
+      end)
+      vim.system({ "mdview", file }, { text = true }, function(res)
+        if res.code ~= 0 then
+          vim.schedule(function()
+            vim.notify("mdview : " .. vim.trim(res.stderr or ""), vim.log.levels.ERROR)
+          end)
+        end
+      end)
+    end, "Markdown : aperçu dans le navigateur")
   end,
 })

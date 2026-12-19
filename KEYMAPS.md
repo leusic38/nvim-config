@@ -631,6 +631,7 @@ Prettier si le projet l'a configuré, puis markdownlint `--fix` si le projet a s
 | `<leader>ml` | n | Lancer markdownlint | lua/manu/lang/markdown.lua |
 | `<leader>mc` | n | Formater puis linter | lua/manu/lang/markdown.lua |
 | `<leader>ma` | n | Actions de code | lua/manu/lang/markdown.lua |
+| `<leader>mp` | n | Aperçu dans le navigateur (enregistre, puis `mdview`) | lua/manu/lang/markdown.lua |
 
 ## Base de données : buffers de dadbod-ui (buffer)
 
