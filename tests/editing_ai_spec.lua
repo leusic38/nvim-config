@@ -58,6 +58,26 @@ vim.ui.select = select
 t.ok(captured and captured:find("^● "), "worktree courant marqué ● (" .. tostring(captured) .. ")")
 
 
+-- Panneau Claude : <C-S-flèches> redimensionnent, en mode normal comme en mode terminal.
+do
+  local Terminal = require("sidekick.cli.terminal")
+  vim.cmd("vsplit | enew")
+  local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+  Terminal.keys({ buf = buf, opts = require("sidekick.config").cli.win, tool = {} }, buf)
+  for _, mode in ipairs({ "n", "t" }) do
+    for _, key in ipairs({ "Up", "Down", "Left", "Right" }) do
+      local m = vim.fn.maparg("<C-S-" .. key .. ">", mode, false, true)
+      t.eq(m.buffer, 1, "panneau Claude : <C-S-" .. key .. "> en mode " .. mode)
+    end
+  end
+  local width = vim.api.nvim_win_get_width(win)
+  vim.fn.maparg("<C-S-Right>", "t", false, true).callback()
+  t.eq(vim.api.nvim_win_get_width(win), width + 2, "<C-S-Right> élargit le panneau Claude")
+  vim.fn.maparg("<C-S-Left>", "t", false, true).callback()
+  t.eq(vim.api.nvim_win_get_width(win), width, "<C-S-Left> rétrécit le panneau Claude")
+  vim.cmd("close")
+end
+
 -- Fenêtre Claude quittée : curseur en bas, pour qu'elle suive la sortie.
 vim.cmd("vsplit | enew")
 local cwin = vim.api.nvim_get_current_win()

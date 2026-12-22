@@ -287,6 +287,15 @@ En recherche (`/`), `<C-s>` bascule les étiquettes flash.
 | `<leader>ar` | n | Revue de code par Claude | lua/manu/ai.lua |
 | `<leader>yc` | nx | Copier pour Claude (chemin + lignes) | lua/manu/ai.lua |
 
+## Panneau Claude sidekick (buffer)
+
+| Touche | Mode | Action | Fichier |
+|--------|------|--------|---------|
+| `<C-S-Up>` | nt | Agrandir la hauteur | lua/manu/ai.lua |
+| `<C-S-Down>` | nt | Réduire la hauteur | lua/manu/ai.lua |
+| `<C-S-Left>` | nt | Réduire la largeur | lua/manu/ai.lua |
+| `<C-S-Right>` | nt | Agrandir la largeur | lua/manu/ai.lua |
+
 ## Débogage (nvim-dap)
 
 Points d'arrêt conservés d'une session à l'autre. Configurations par langage, remplaçables

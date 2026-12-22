@@ -704,6 +704,9 @@ Travailler sur plusieurs branches en même temps, avec **un Claude dédié à ch
 | `<leader>ai` | Prompts prédéfinis (expliquer, corriger, tester…)  |
 | `<leader>al` | Panneau latéral des worktrees                      |
 
+Dans le panneau Claude, `<C-S-Up>` `<C-S-Down>` `<C-S-Left>` `<C-S-Right>` le redimensionnent
+sans quitter la saisie (kitty doit laisser passer ces touches : `map ctrl+shift+left no_op`, etc.).
+
 **Panneau des worktrees** : dès qu'un 2e worktree est ouvert dans un onglet, un panneau à
 gauche les liste tous, avec pour chacun le nombre de fichiers modifiés (`±3`), l'avance ou le
 retard sur la branche suivie (`↑1`), s'il est ouvert dans un onglet et si un Claude y tourne.

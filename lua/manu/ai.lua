@@ -12,6 +12,13 @@ vim.pack.add({
   "https://github.com/wasabeef/yank-for-claude.nvim",
 }, { confirm = false })
 
+-- Redimensionne la fenêtre courante sans quitter le mode terminal.
+local function resize(cmd)
+  return function()
+    vim.cmd(cmd)
+  end
+end
+
 require("sidekick").setup({
   nes = { enabled = false },
   cli = {
@@ -19,6 +26,16 @@ require("sidekick").setup({
     -- <leader>as dans le même dossier.
     mux = { enabled = true, backend = "tmux" },
     tools = { claude = {} },
+    -- <C-S-flèches> et non <C-flèches> : Claude garde <C-Left>/<C-Right> (mot à mot).
+    -- kitty les intercepte par défaut : il faut les y libérer (`map ctrl+shift+left no_op`…).
+    win = {
+      keys = {
+        resize_up = { "<C-S-Up>", resize("resize +2"), mode = "nt", desc = "Agrandir la hauteur" },
+        resize_down = { "<C-S-Down>", resize("resize -2"), mode = "nt", desc = "Réduire la hauteur" },
+        resize_left = { "<C-S-Left>", resize("vertical resize -2"), mode = "nt", desc = "Réduire la largeur" },
+        resize_right = { "<C-S-Right>", resize("vertical resize +2"), mode = "nt", desc = "Agrandir la largeur" },
+      },
+    },
   },
 })
 require("yank-for-claude").setup({})
