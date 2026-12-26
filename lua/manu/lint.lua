@@ -37,20 +37,28 @@ function M.names_for(bufnr, event)
 end
 
 local timer = vim.uv.new_timer()
+---@type table<integer, table<string, true>> linters dus, par buffer
 local pending = {}
 vim.api.nvim_create_autocmd(DEFAULT_EVENTS, {
   group = vim.api.nvim_create_augroup("manu_lint", { clear = true }),
   callback = function(ev)
     -- Anti-rebond : un seul lint pour une rafale d'événements, avec l'union des linters dus.
+    -- Rangés par buffer : pendant le délai, un autre buffer (terminal Claude…) peut devenir
+    -- courant, et try_lint analyse toujours le buffer courant.
     for _, name in ipairs(M.names_for(ev.buf, ev.event)) do
-      pending[name] = true
+      pending[ev.buf] = pending[ev.buf] or {}
+      pending[ev.buf][name] = true
     end
     timer:stop()
     timer:start(100, 0, vim.schedule_wrap(function()
-      local names = vim.tbl_keys(pending)
+      local due = pending
       pending = {}
-      if #names > 0 then
-        lint.try_lint(names)
+      for bufnr, names in pairs(due) do
+        if vim.api.nvim_buf_is_loaded(bufnr) and vim.bo[bufnr].buftype ~= "terminal" then
+          vim.api.nvim_buf_call(bufnr, function()
+            lint.try_lint(vim.tbl_keys(names))
+          end)
+        end
       end
     end))
   end,
