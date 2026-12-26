@@ -146,6 +146,70 @@ vim.api.nvim_create_autocmd("User", {
   end,
 })
 
+-- ─── Onglet du panneau ─────────────────────────────────────────────────────
+-- Le panneau, ses requêtes et leurs résultats vivent dans un onglet à part (t:manu_db) :
+-- les fenêtres de code ne bougent pas.
+
+local function db_tab()
+  for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+    if vim.t[tab].manu_db then
+      return tab
+    end
+  end
+end
+
+local function panel_open()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "dbui" then
+      return true
+    end
+  end
+  return false
+end
+
+--- Ferme l'onglet et revient à celui d'où on venait. Les buffers de requête restent ouverts.
+local function close_db_tab(tab)
+  local empty = vim.t[tab].manu_db_empty_buf
+  local origin = vim.t[tab].manu_db_origin
+  if #vim.api.nvim_list_tabpages() == 1 then
+    vim.cmd.tabnew() -- le dernier onglet ne peut pas se fermer
+  elseif origin and vim.api.nvim_tabpage_is_valid(origin) then
+    vim.api.nvim_set_current_tabpage(origin)
+  end
+  vim.cmd.tabclose(vim.api.nvim_tabpage_get_number(tab))
+  -- Le buffer vide de l'ouverture, s'il n'a servi à rien.
+  if
+    empty
+    and vim.api.nvim_buf_is_valid(empty)
+    and vim.api.nvim_buf_get_name(empty) == ""
+    and not vim.bo[empty].modified
+    and #vim.fn.win_findbuf(empty) == 0
+  then
+    vim.api.nvim_buf_delete(empty, {})
+  end
+end
+
+--- Ouvre le panneau dans son onglet, ou y va s'il existe ; depuis cet onglet, le ferme.
+function M.toggle_panel()
+  ensure_loaded()
+  local tab = db_tab()
+  local current = vim.api.nvim_get_current_tabpage()
+  if tab and tab == current and panel_open() then
+    return close_db_tab(tab)
+  end
+  if tab then
+    vim.api.nvim_set_current_tabpage(tab)
+  else
+    vim.cmd.tabnew()
+    vim.t.manu_db = true
+    vim.t.manu_db_empty_buf = vim.api.nvim_get_current_buf()
+  end
+  if tab ~= current then
+    vim.t.manu_db_origin = current
+  end
+  vim.cmd("DBUI") -- rouvre le panneau s'il a été fermé avec q, sinon y met le curseur
+end
+
 local map = vim.keymap.set
 local function with_dbs(cmd)
   return function()
@@ -153,7 +217,7 @@ local function with_dbs(cmd)
     vim.cmd(cmd)
   end
 end
-map("n", "<leader>Du", with_dbs("DBUIToggle"), { desc = "Base de données : panneau" })
+map("n", "<leader>Du", M.toggle_panel, { desc = "Base de données : panneau (dans son onglet)" })
 map("n", "<leader>Da", with_dbs("DBUIAddConnection"), { desc = "Base de données : ajouter une connexion" })
 map("n", "<leader>Df", with_dbs("DBUIFindBuffer"), { desc = "Base de données : rattacher le buffer à une connexion" })
 map("n", "<leader>Dr", "<cmd>DBUIRenameBuffer<cr>", { desc = "Base de données : renommer le buffer de requête" })

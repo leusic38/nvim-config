@@ -596,7 +596,10 @@ vim-dadbod et son panneau dadbod-ui, complétion des tables et colonnes, sqlfluf
 
 ### Utilisation
 
-1. `<leader>Du` ouvre le panneau à gauche (`<leader>D` seul montre le menu du groupe).
+1. `<leader>Du` ouvre le panneau dans **son propre onglet** (`<leader>D` seul montre le menu
+   du groupe) : les requêtes et les résultats s'y ouvrent aussi, le code ne bouge pas. `gt` /
+   `gT` changent d'onglet en le gardant ouvert ; `<leader>Du` depuis le code y retourne, et
+   depuis cet onglet le ferme.
 2. Dépliez une connexion (`o` / `<CR>`), choisissez une table : les *helpers*
    (`List`, `Columns`, `Indexes`…) s'exécutent directement.
 3. Dans un buffer de requête, écrivez du SQL (complétion des tables et colonnes), puis

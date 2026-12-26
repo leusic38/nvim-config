@@ -331,7 +331,7 @@ par projet dans `.nvim/dap.lua`. L'interface compacte s'ouvre au démarrage d'un
 
 | Touche | Mode | Action | Fichier |
 |--------|------|--------|---------|
-| `<leader>Du` | n | Panneau des connexions (ouvrir/fermer) | lua/manu/lang/sql.lua |
+| `<leader>Du` | n | Panneau des connexions, dans son onglet (ouvrir / y aller / fermer) | lua/manu/lang/sql.lua |
 | `<leader>Da` | n | Ajouter une connexion | lua/manu/lang/sql.lua |
 | `<leader>Df` | n | Rattacher le buffer à une connexion | lua/manu/lang/sql.lua |
 | `<leader>Dr` | n | Renommer le buffer de requête | lua/manu/lang/sql.lua |
