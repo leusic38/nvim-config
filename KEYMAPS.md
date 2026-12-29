@@ -354,6 +354,25 @@ return { dbs = { { name = "local", url = "postgresql://user:pass@127.0.0.1:5432/
 | `<leader>aet` | **Expert Terraform**  | Force l'expert Terraform                             |
 | `<leader>ar`  | **Code Review**       | Révision de code avec Claude                         |
 
+### Agents parallèles & worktrees (sidekick.nvim)
+
+Un Claude par worktree : chaque worktree s'ouvre dans son onglet (`:tcd`), et les raccourcis visent toujours le Claude du répertoire de l'onglet. Les sessions tournent dans tmux et survivent à la fermeture de Neovim (`<leader>as` les reprend). Notification de bureau quand Claude a fini ou attend (hooks dans `~/.claude/settings.json`). Pas l'extra LazyVim `ai.sidekick`, qui prendrait `<tab>`, `<leader>aa` et `<leader>ap`.
+
+| Raccourci    | Action                  | Description                                                    |
+| ------------ | ----------------------- | -------------------------------------------------------------- |
+| `<leader>as` | **Claude du worktree**  | Afficher/masquer le Claude du répertoire courant (le démarre ou reprend sa session) |
+| `<leader>aS` | **Choisir une session** | Toutes les sessions d'agents, tous worktrees confondus         |
+| `<leader>ad` | **Détacher**            | Détacher une session (elle continue dans tmux)                 |
+| `<leader>at` | **Envoyer ceci**        | Envoyer la position ou la sélection courante (Normal/Visual)   |
+| `<leader>af` | **Envoyer le fichier**  | Envoyer le fichier courant                                     |
+| `<leader>av` | **Envoyer la sélection**| Envoyer la sélection (Visual)                                  |
+| `<leader>ai` | **Prompts**             | Prompts prédéfinis (expliquer, corriger, tests, diagnostics…)  |
+| `<leader>aw` | **Changer de worktree** | Sélecteur des worktrees, ouvert dans son onglet                |
+| `<leader>aW` | **Nouveau worktree**    | Crée `<repo>.worktrees/<branche>` (branche depuis HEAD ou existante) et y lance Claude |
+| `<leader>ax` | **Supprimer worktree**  | `git worktree remove` (refusé si modifications non commitées ; la branche est gardée) |
+
+Dans la fenêtre de l'agent (mode terminal) : `<c-.>`/`q` masquer, `<c-z>` revenir à l'éditeur sans masquer, `<c-p>` insérer un prompt ou du contexte, `<c-f>`/`<c-b>` envoyer un fichier/buffer, `<c-q>` mode normal.
+
 ### Utilitaires IA
 
 | Raccourci    | Action               | Description                              |
@@ -505,11 +524,26 @@ return { dbs = { { name = "local", url = "postgresql://user:pass@127.0.0.1:5432/
 | `]h` / `[h`   | **Hunk suivant/précédent** | Navigation dans les changes |
 | `<leader>ghs` | **Stage hunk**             | Ajouter le changement       |
 
+> ⚠️ Conflit résolu : l'extra fzf de LazyVim définit aussi `<leader>gd`
+> (`FzfLua git_diff`) et le reprenait dès le chargement de fzf-lua, avec une
+> erreur git `argument '{ref1}' ambigu`. Il est désactivé dans
+> `lua/plugins/fzf.lua` : `<leader>gd` reste à Diffview.
+
 #### Conventional Commits (ft: gitcommit uniquement)
 
 | Raccourci    | Action                        | Description                                      |
 | ------------ | ----------------------------- | ------------------------------------------------ |
 | `<leader>gc` | **Conventional Commit**       | Sélecteur de type de commit (feat, fix, chore…) |
+
+### Docker (groupe `<leader>o` « ops »)
+
+| Raccourci    | Action         | Description                                                        |
+| ------------ | -------------- | ------------------------------------------------------------------ |
+| `<leader>od` | **Lazydocker** | État des conteneurs, logs, stats, shell — lancé à la racine du projet |
+
+> `<leader>o` est le groupe de l'extra LazyVim `editor.overseer` (non activé
+> ici). Si on active un jour overseer, ses raccourcis sont `oo`/`ow`/`ot` :
+> pas de conflit avec `od`.
 
 ### Terminal Persistant (ToggleTerm)
 
@@ -543,6 +577,8 @@ return { dbs = { { name = "local", url = "postgresql://user:pass@127.0.0.1:5432/
 | Raccourci            | Action                   | Description                       |
 | -------------------- | ------------------------ | --------------------------------- |
 | `<leader>K`          | **Afficher keymaps**     | Ouvrir KEYMAPS.md en preview      |
+| `<leader>M`          | **Manuel (Neovim)**      | Ouvrir MANUEL.md en fenêtre flottante (`q`/`Échap` pour fermer) |
+| `<leader>H`          | **Manuel (navigateur)**  | Ouvrir MANUEL.md dans le navigateur via `mdview` |
 | `<leader>sk`         | **Recherche keymaps**    | Chercher dans tous les raccourcis |
 | `<leader>sh`         | **Pages d'aide**         | Documentation Neovim              |
 | `<leader>:`          | **Historique commandes** | Historique des commandes          |

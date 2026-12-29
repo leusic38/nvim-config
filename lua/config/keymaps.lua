@@ -41,13 +41,13 @@ keymap("n", "zg", "zg", { desc = "Add word to dictionary" })
 keymap("n", "zw", "zw", { desc = "Mark word as incorrect" })
 keymap("n", "zug", "zug", { desc = "Remove word from dictionary" })
 
--- Show keymaps documentation in floating window
-keymap("n", "<leader>K", function()
-  local keymaps_path = vim.fn.stdpath("config") .. "/KEYMAPS.md"
+-- Show a Markdown doc of this config (KEYMAPS.md, MANUEL.md) in a floating window
+local function show_doc(file, title)
+  local path = vim.fn.stdpath("config") .. "/" .. file
 
   -- Load file into a scratch buffer
   local buf = vim.api.nvim_create_buf(false, true)
-  local lines = vim.fn.readfile(keymaps_path)
+  local lines = vim.fn.readfile(path)
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   vim.bo[buf].filetype = "markdown"
   vim.bo[buf].readonly = true
@@ -68,7 +68,7 @@ keymap("n", "<leader>K", function()
     col = col,
     style = "minimal",
     border = "rounded",
-    title = " ⌨  Raccourcis Clavier ",
+    title = title,
     title_pos = "center",
   })
 
@@ -80,4 +80,24 @@ keymap("n", "<leader>K", function()
   for _, key in ipairs({ "q", "<Esc>" }) do
     vim.api.nvim_buf_set_keymap(buf, "n", key, "<cmd>close<cr>", { noremap = true, silent = true })
   end
+end
+
+keymap("n", "<leader>K", function()
+  show_doc("KEYMAPS.md", " ⌨  Raccourcis Clavier ")
 end, { desc = "Show keymaps documentation" })
+
+keymap("n", "<leader>M", function()
+  show_doc("MANUEL.md", " 📘 Manuel ")
+end, { desc = "Manuel (Neovim)" })
+
+-- Same manual rendered in the browser by mdview (asks for the Firefox profile)
+keymap("n", "<leader>H", function()
+  local path = vim.fn.stdpath("config") .. "/MANUEL.md"
+  vim.system({ "mdview", path }, { text = true }, function(res)
+    if res.code ~= 0 then
+      vim.schedule(function()
+        vim.notify("mdview: " .. vim.trim(res.stderr ~= "" and res.stderr or res.stdout), vim.log.levels.ERROR)
+      end)
+    end
+  end)
+end, { desc = "Manuel (navigateur)" })

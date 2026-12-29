@@ -92,6 +92,11 @@ This is a personal Neovim configuration built on top of LazyVim with specialized
 - Connections are read from DBeaver's store by `lua/config/dbeaver.lua` (passwords decrypted at runtime via `openssl`, never written to disk), merged with the project's `.nvim/dadbod.lua`; loaded only when DBUI is first opened
 - Connections named `Prod*` get `[RO]` and `default_transaction_read_only=on` through the libpq `options` URL param
 
+**Docker**:
+- `<leader>od` opens lazydocker in a Snacks float at `LazyVim.root()` (lua/plugins/docker.lua), so compose services of the project show first
+- LazyVim `lang.docker` extra: dockerls, docker_compose_language_service, hadolint via nvim-lint
+- Running PHP tools *inside* containers is separate: `.nvim/docker.lua` (see Symfony / Twig sections)
+
 **Terraform Infrastructure Stack**:
 - Terraform LSP (terraformls) for syntax and validation
 - terraform fmt integration via conform.nvim
@@ -114,6 +119,7 @@ This is a personal Neovim configuration built on top of LazyVim with specialized
 - Connects to Claude via normal connection (no API key required)
 - Custom PHP-expert prompt template for specialized PHP assistance
 - Works with the official Claude Code CLI tool
+- Parallel agents via sidekick.nvim (lua/plugins/sidekick.lua, NES disabled, not the LazyVim `ai.sidekick` extra): one Claude per git worktree. Sessions are keyed by tool + window cwd, so `lua/config/worktree.lua` opens each worktree in its own tab with `:tcd` (new ones in `<repo>.worktrees/<branch>`), and `lua/config/agent.lua` always targets the Claude of the current cwd — sidekick's own helpers pick any attached session. Sessions persist in tmux (`cli.mux`). Desktop notifications come from Claude Code `Stop`/`Notification` hooks in `~/.claude/settings.json`, not from nvim
 
 **File Management**:
 - Oil.nvim replaces neo-tree as default file explorer

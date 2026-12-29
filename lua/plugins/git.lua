@@ -9,6 +9,12 @@ return {
       { "<leader>gF", "<cmd>DiffviewFileHistory %<cr>", desc = "Historique fichier (diff)" },
     },
     opts = {
+      -- Panneau de gauche : seulement les fichiers suivis (modifiés / stagés),
+      -- pas les fichiers non suivis (`??`). Les voir : :DiffviewOpen --untracked-files=all
+      -- (la forme courte -uall ne surcharge pas ce défaut)
+      default_args = {
+        DiffviewOpen = { "--untracked-files=no" },
+      },
       hooks = {
         diff_buf_read = function()
           vim.opt_local.wrap = false
