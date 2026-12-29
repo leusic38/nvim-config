@@ -42,7 +42,8 @@
 
 Sur l'accueil, une lettre lance l'action (`f` fichier, `r` récents, `g` grep, `s` session,
 `e` Oil, `G` lazygit, `d` lazydocker, `a` Claude, `q` quitter…) et `1` à `5` rouvrent les
-derniers fichiers du dossier. `:Accueil` la rouvre à tout moment, et elle revient d'elle-même
+derniers fichiers du dossier. Le « NEOVIMANU » du haut change à chaque
+ouverture (styles dans `lua/manu/logos.lua`). `:Accueil` la rouvre à tout moment, et elle revient d'elle-même
 quand on ferme le dernier buffer (plutôt qu'un `[No Name]` vide).
 
 ---

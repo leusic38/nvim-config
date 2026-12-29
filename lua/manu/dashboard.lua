@@ -15,11 +15,8 @@ local FT = "manu-dashboard"
 
 -- ─── Contenu ───────────────────────────────────────────────────────────────
 
-local HEADER = {
-  "┏┓╻┏━╸┏━┓╻ ╻╻┏┳┓┏━┓┏┓╻╻ ╻",
-  "┃┗┫┣╸ ┃ ┃┃┏┛┃┃┃┃┣━┫┃┗┫┃ ┃",
-  "╹ ╹┗━╸┗━┛┗┛ ╹╹ ╹╹ ╹╹ ╹┗━┛",
-}
+local logos = require("manu.logos")
+local logo -- tiré au sort à chaque ouverture (M.open)
 
 local function cwd()
   return vim.uv.cwd() or vim.fn.getcwd()
@@ -91,7 +88,7 @@ end
 -- ─── Rendu ─────────────────────────────────────────────────────────────────
 
 --- Lignes et surlignages ; items[ligne] = action, pour <CR>.
-local function build(width)
+local function build(width, height)
   local lines, hls, items = {}, {}, {}
   local function center(text)
     local pad = math.max(0, math.floor((width - vim.fn.strdisplaywidth(text)) / 2))
@@ -106,7 +103,7 @@ local function build(width)
     return #lines, pad
   end
 
-  for _, l in ipairs(HEADER) do
+  for _, l in ipairs(logos.fit(logo, width, height)) do
     add(l, "Title")
   end
   add("")
@@ -159,7 +156,7 @@ end
 
 local function render(buf, win)
   local width = vim.api.nvim_win_get_width(win)
-  local lines, hls, items = build(width)
+  local lines, hls, items = build(width, vim.api.nvim_win_get_height(win))
   -- Centrage vertical.
   local top = math.max(0, math.floor((vim.api.nvim_win_get_height(win) - #lines) / 2))
   local padded = {}
@@ -214,6 +211,7 @@ function M.open()
     vim.wo[win][0][opt] = val
   end
 
+  logo = logos.pick(vim.api.nvim_win_get_width(win), vim.api.nvim_win_get_height(win))
   local items = render(buf, win)
   local function bmap(lhs, fn, desc)
     vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true, silent = true, desc = desc })

@@ -14,6 +14,21 @@ end
 t.eq(#vim.fn.getbufinfo({ buflisted = 1 }), 0, "aucun buffer listé (pas de [No Name] parasite)")
 t.eq(vim.fn.exists(":Accueil"), 2, ":Accueil existe")
 
+-- Logo : tous les styles sortent, jamais deux fois de suite le même, repli si trop étroit.
+local logos = require("manu.logos")
+local seen, prev, count = {}, nil, 0
+for _ = 1, 300 do
+  local l = logos.pick(200, 60)
+  t.ok(l ~= prev, "logo différent du précédent")
+  if not seen[l] then
+    seen[l], count = true, count + 1
+  end
+  prev = l
+end
+t.eq(count, #logos.LOGOS, "tous les logos sortent")
+t.eq(logos.pick(30, 60), logos.LOGOS[1], "fenêtre étroite : petit logo")
+t.eq(logos.pick(200, 24), logos.LOGOS[1], "fenêtre basse : petit logo")
+
 -- Ouvrir un fichier remplace l'accueil, qui disparaît.
 local dash = vim.api.nvim_get_current_buf()
 vim.cmd("edit " .. vim.fn.stdpath("config") .. "/init.lua")
