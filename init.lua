@@ -1,4 +1,4 @@
--- neovimanu : config Neovim 0.12 sans LazyVim (NVIM_APPNAME=neovimanu).
+-- neovimanu : config Neovim 0.12 sans LazyVim (config par défaut de nvim).
 --
 -- Ce fichier ne fait que fixer l'ordre de chargement des modules lua/manu/*.lua.
 -- Ordre prévu : options → autocmds → keymaps → pack_hooks (avant tout vim.pack.add)

@@ -5,7 +5,7 @@
 > les langages (PHP/Symfony, JS/TS/Vue, SQL, Docker…) arrivent avec les plans suivants.
 > **Leader** = `<Space>` (espace). La liste exhaustive des raccourcis est dans
 > [`KEYMAPS.md`](KEYMAPS.md) (ou `<leader>K` dans Neovim).
-> Lancer : `nn` (alias de `NVIM_APPNAME=neovimanu nvim`).
+> Lancer : `nvim` (ou son alias `nn`). L'ancienne config LazyVim : `nl`.
 
 ---
 
@@ -721,8 +721,9 @@ retard sur la branche suivie (`↑1`), s'il est ouvert dans un onglet et si un C
 
 ## 16. Entretien de la config
 
-- **Où** : branche `sans-lazyvim` du dépôt nvim-config, montée en worktree dans
-  `~/dotfiles/neovimanu/.config/neovimanu` (`~/.config/neovimanu` y pointe).
+- **Où** : branche `main` du dépôt nvim-config, dans `~/dotfiles/nvim/.config/nvim`
+  (`~/.config/nvim` y pointe). L'ancienne config LazyVim est sur la branche `with-lazyvim`,
+  montée en worktree dans `~/dotfiles/with-lazyvim/.config/with-lazyvim` (alias `nl`).
 - **Structure** : `init.lua` fixe l'ordre de chargement ; chaque `lua/manu/<module>.lua`
   ajoute ses plugins (`vim.pack.add`) puis les configure, avec en tête **pourquoi** chaque
   plugin est là.
@@ -806,7 +807,7 @@ Puis : raccourcis propres au langage dans une section `(buffer)` de `KEYMAPS.md`
 | Twig : fonctions de l'appli inconnues      | Projet dockerisé : `.nvim/docker.lua` présent, conteneur lancé ? |
 | Un test PHP ne se lance pas                | Conteneur en marche ? `phpunit.xml(.dist)` à la racine ?       |
 | Rien ne se corrige à l'enregistrement en JS | ESLint attaché ? (`:Projet`, `<leader>cl`) Le projet a-t-il une config ESLint et son `node_modules` ? |
-| `gd` ne suit pas un import par alias (webpack) | Générer un `jsconfig.json` depuis les alias : `~/.config/neovimanu/bin/jsconfig-from-webpack <projet> [--vue2]` (fait pour lama, exclu via `.git/info/exclude`) |
+| `gd` ne suit pas un import par alias (webpack) | Générer un `jsconfig.json` depuis les alias : `~/.config/nvim/bin/jsconfig-from-webpack <projet> [--vue2]` (fait pour lama, exclu via `.git/info/exclude`) |
 | Connexion DBeaver absente du panneau        | `openssl` installé ? DBeaver a-t-il enregistré la connexion (`data-sources.json`) ? Les connexions sont relues à chaque `:cd` |
 | Une requête de prod n'a pas le bandeau rouge | Le nom de la connexion commence-t-il par `Prod` ? (`<leader>Df` pour la rattacher) |
 | Santé générale                             | `:checkhealth`                                                 |

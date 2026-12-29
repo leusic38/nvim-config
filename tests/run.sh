@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance chaque tests/*_spec.lua dans un nvim headless (NVIM_APPNAME=neovimanu).
+# Lance chaque tests/*_spec.lua dans un nvim headless (NVIM_APPNAME=nvim).
 # Usage : tests/run.sh [motif]   — motif : ne lance que les specs dont le nom le contient.
 # Un spec dont la première ligne est « -- args: <fichiers> » reçoit ces fichiers en argument ;
 # « -- verbose » lance nvim avec verbose=1 (nvim note alors l'origine des raccourcis).
@@ -21,7 +21,7 @@ for spec in tests/*_spec.lua; do
   # Le spec tourne après VimEnter (les -c passent avant), comme un vrai démarrage.
   # pcall : une erreur Lua dans le spec ne doit pas laisser nvim headless en attente.
   # -i NONE : les tests ne touchent pas à l'historique (fichiers récents de l'accueil).
-  out="$(NVIM_APPNAME=neovimanu timeout 90 nvim --headless -i NONE "${args[@]}" \
+  out="$(NVIM_APPNAME=nvim timeout 90 nvim --headless -i NONE "${args[@]}" \
     --cmd "lua package.path = '$root/tests/?.lua;' .. package.path" \
     -c "lua vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_wrap(function() local ok, err = pcall(dofile, '$root/$spec') if not ok then io.stdout:write('  erreur : ' .. tostring(err) .. '\\n') vim.cmd('cquit 2') end end) })" \
     2>&1)"

@@ -1,13 +1,15 @@
 # neovimanu
 
-Config Neovim 0.12 sans LazyVim, gérée par `vim.pack`. Branche `sans-lazyvim` du dépôt
-nvim-config, montée en worktree dans `~/dotfiles/neovimanu/.config/neovimanu`
-(lien stow `~/.config/neovimanu`). Elle cohabite avec l'ancienne config (`nvim`).
+Config Neovim 0.12 sans LazyVim, gérée par `vim.pack`. Branche `main` du dépôt nvim-config,
+sous-module `~/dotfiles/nvim/.config/nvim` (lien stow `~/.config/nvim`).
+
+L'ancienne config LazyVim reste sur la branche `with-lazyvim`, montée en worktree dans
+`~/dotfiles/with-lazyvim/.config/with-lazyvim` : `NVIM_APPNAME=with-lazyvim nvim` (alias `nl`).
 
 ## Lancer
 
 ```sh
-nn                      # alias de NVIM_APPNAME=neovimanu nvim : page d'accueil
+nn                      # alias de nvim : page d'accueil
 nn ~/Projects/lama/     # se place dans lama et affiche l'accueil
 ```
 

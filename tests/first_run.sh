@@ -4,7 +4,7 @@
 set -u
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-export NVIM_APPNAME=neovimanu XDG_DATA_HOME="$tmp/data" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
+export NVIM_APPNAME=nvim XDG_DATA_HOME="$tmp/data" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
 check='lua if vim.v.errmsg ~= "" then io.stdout:write("errmsg : " .. vim.v.errmsg .. "\n") vim.cmd("cquit 1") else vim.cmd("qa!") end'
 
 echo "1er lancement (installation)…"

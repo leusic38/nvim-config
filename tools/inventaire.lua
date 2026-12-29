@@ -1,7 +1,7 @@
 -- Inventaire des raccourcis et plugins de l'ancienne config LazyVim, pour le tri.
 --
--- À lancer DANS l'ancienne config (appname par défaut), depuis le worktree neovimanu :
---   nvim --headless --cmd "set verbose=1" \
+-- À lancer DANS l'ancienne config (NVIM_APPNAME=with-lazyvim), depuis la racine de cette config :
+--   NVIM_APPNAME=with-lazyvim nvim --headless --cmd "set verbose=1" \
 --     -c "lua vim.g.inventaire_out='$PWD/docs/tri.md'" -c "luafile tools/inventaire.lua" 2>/dev/null
 -- (« verbose=1 » dès le démarrage : nvim note alors le fichier qui pose chaque raccourci.)
 --
